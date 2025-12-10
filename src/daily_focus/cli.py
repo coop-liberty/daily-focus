@@ -1,8 +1,11 @@
 """CLI interface for Daily Focus."""
 
+import sys
+
 import click
 
 from daily_focus import storage
+from daily_focus.storage import ValidationError
 
 
 @click.group()
@@ -16,8 +19,12 @@ def main():
 @click.argument("text")
 def set(text: str):
     """Set your focus for today."""
-    storage.set_focus(text)
-    click.echo(f"Focus set: {text}")
+    try:
+        storage.set_focus(text)
+        click.echo(f"Focus set: {text.strip()}")
+    except ValidationError as e:
+        click.echo(f"Error: {e}", err=True)
+        sys.exit(1)
 
 
 @main.command()
@@ -65,7 +72,7 @@ def history(limit: int):
         click.echo("No history yet.")
         return
 
-    click.echo(f"Last {min(limit, len(items))} completed focuses:\n")
+    click.echo(f"Last {min(limit, len(items))} focuses:\n")
     for item in reversed(items[-limit:]):
         status = "DONE" if item["completed"] else "CLEARED"
         click.echo(f"  [{item['date']}] [{status}] {item['text']}")

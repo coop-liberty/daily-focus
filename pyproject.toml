@@ -7,7 +7,7 @@ name = "daily-focus"
 version = "0.1.0"
 description = "A simple CLI tool to set and track your daily focus"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "click>=8.0",
 ]

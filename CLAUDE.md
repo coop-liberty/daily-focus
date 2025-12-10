@@ -1,56 +1,51 @@
-# Daily Focus - Claude Code Project Guide
+# Daily Focus
 
-This is a simple Python CLI tool for setting and tracking daily focus items.
+Python CLI tool for setting and tracking daily focus items.
 
 ## Project Structure
 
 ```
 daily-focus/
-├── src/daily_focus/     # Main source code
-│   ├── __init__.py      # Package init with version
-│   ├── cli.py           # Click CLI commands
-│   └── storage.py       # JSON file storage layer
-├── tests/               # Pytest test suite
-├── pyproject.toml       # Project configuration
-└── .venv/               # Virtual environment (not in git)
+├── .claude/
+│   ├── settings.json    # Allowed commands
+│   └── commands/        # Slash commands (/test, /install, etc.)
+├── src/daily_focus/
+│   ├── __init__.py      # Version
+│   ├── cli.py           # Click CLI
+│   └── storage.py       # JSON storage, validation, types
+├── tests/
+│   ├── test_cli.py
+│   └── test_storage.py
+├── pyproject.toml
+├── .gitignore
+└── .venv/               # Not in git
 ```
 
-## Development Setup
+## Setup
 
 ```bash
-# Activate virtual environment
-.venv\Scripts\activate  # Windows
-source .venv/bin/activate  # Unix
-
-# Install in dev mode
+.venv\Scripts\activate   # Windows
+source .venv/bin/activate # Unix
 pip install -e ".[dev]"
 ```
 
-## Common Tasks
+## Commands
 
-### Running tests
 ```bash
-pytest
-pytest --cov=daily_focus  # with coverage
+pytest                          # Run tests
+pytest --cov=daily_focus        # With coverage
+focus set "Task"                # Set focus (validates: non-empty, max 500 chars)
+focus show                      # View current
+focus done                      # Complete and add to history
+focus clear                     # Clear and add to history (marked as not completed)
+focus history                   # View history
+focus history -n 5              # Limit to 5 items
 ```
 
-### Using the CLI
-```bash
-focus set "My task"   # Set focus
-focus show            # View current
-focus done            # Mark complete
-focus clear           # Clear without completing
-focus history         # View past focuses
-```
+## Key Implementation Details
 
-## Architecture Notes
-
-- **Storage**: Uses JSON file at `~/.daily-focus/focus.json`
-- **CLI**: Built with Click for clean command structure
-- **No database**: Intentionally simple, file-based storage
-
-## Code Conventions
-
-- Use type hints for function signatures
-- Keep functions small and focused
-- Tests use pytest fixtures with `tmp_path` for isolation
+- Storage: `~/.daily-focus/focus.json`
+- Handles corrupted JSON gracefully (returns empty state)
+- Input validation via `ValidationError` exception
+- Both `done` and `clear` add items to history (with different `completed` status)
+- TypedDict for type safety: `FocusItem`, `FocusData`
